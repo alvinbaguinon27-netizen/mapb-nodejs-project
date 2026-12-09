@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Portal | Teachers</title>
+  <style>
+    :root { font-family: Arial, Helvetica, sans-serif; color: #33413b; background: #fff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input { font: inherit; }
+    .layout { width: min(960px, 100%); min-height: 100vh; margin: 0 auto; display: grid; grid-template-columns: 160px minmax(0, 1fr); }
+    aside { border-right: 1px solid #e5e9e5; padding: 20px 20px 30px 0; }
+    .brand { margin: 2px 0 28px; color: #3b5549; font-size: 18px; font-weight: 700; white-space: nowrap; }
+    nav { display: grid; gap: 4px; }
+    nav a { padding: 10px; color: #395047; text-decoration: none; font-size: 14px; }
+    nav a.active { border-left: 2px solid #617e6a; background: #edf1ed; font-weight: 700; }
+    #logout { margin: 14px 10px; }
+    main { min-width: 0; padding: 20px 0 50px 31px; }
+    h1 { margin: 0 0 24px; color: #303c37; font-size: 23px; }
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 16px; max-width: 600px; }
+    label { display: grid; gap: 6px; color: #45534d; font-size: 14px; }
+    input { width: 100%; height: 38px; border: 1px solid #dce2dc; padding: 8px 10px; color: #33413b; outline: none; }
+    input:focus { border-color: #738b79; box-shadow: 0 0 0 2px #edf1ed; }
+    .form-actions { grid-column: 1 / -1; display: flex; gap: 8px; }
+    .teacher-search { display: flex; align-items: end; gap: 8px; max-width: 600px; margin: 22px 0 10px; }
+    .teacher-search label { flex: 1; }
+    button { min-height: 36px; padding: 7px 12px; border: 1px solid #dce2dc; background: #edf1ed; color: #496052; cursor: pointer; }
+    button:hover { background: #e3eae3; }
+    .secondary { background: #fff; }
+    #message { min-height: 20px; margin: 15px 0; color: #50645a; font-size: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    thead { background: #edf1ed; }
+    th { padding: 10px; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e5e9e5; }
+    td.actions { white-space: nowrap; }
+    td.actions button { min-height: 32px; margin-right: 3px; padding: 5px 10px; background: #fff; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { padding: 14px 18px; border-right: 0; border-bottom: 1px solid #e5e9e5; }
+      .brand { margin: 0 0 10px; }
+      nav { grid-template-columns: max-content max-content; }
+      main { padding: 22px 18px 40px; }
+      form { grid-template-columns: 1fr; }
+      .form-actions { grid-column: auto; }
+      .teacher-search { align-items: stretch; flex-wrap: wrap; }
+      .teacher-search label { flex-basis: 100%; }
+    }
+  </style>
+  <link rel="stylesheet" href="/portal.css">
+</head>
+<body class="portal-page">
+  <div class="layout portal-shell">
+    <aside class="sidebar">
+      <div class="portal-brand">
+        <span class="brand-mark" aria-hidden="true">CP</span>
+        <span class="portal-brand-copy"><span class="portal-brand-name">Campus Portal</span><span class="portal-brand-caption">Administration</span></span>
+      </div>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav aria-label="Main navigation">
+        <a href="/students"><span class="nav-icon" aria-hidden="true">S</span>Students</a>
+        <a class="active" href="/teachers"><span class="nav-icon" aria-hidden="true">T</span>Teachers</a>
+      </nav>
+      <button class="logout-button" id="logout" type="button"><span class="logout-icon" aria-hidden="true">↪</span>Log out</button>
+    </aside>
+    <main class="main-content">
+      <div class="content-inner">
+      <header class="page-header">
+        <div><p class="page-kicker">ACADEMIC RECORDS</p><h1>Teacher management</h1><p class="page-description">Add, find, and maintain teacher records.</p></div>
+        <span class="session-badge"><span class="session-dot"></span>Signed in</span>
+      </header>
+      <form class="panel data-form" id="teacher-form">
+        <div class="panel-heading"><h2>Teacher details</h2><p>Enter the teacher information below.</p></div>
+        <label>Name<input name="name" type="text" required></label>
+        <label>Email<input name="email" type="email" required></label>
+        <label>Subject<input name="subject" type="text" required></label>
+        <div class="form-actions">
+          <button class="primary-button" type="submit">Add teacher</button>
+          <button class="secondary-button" id="cancel-edit" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+      <div class="teacher-search panel">
+        <label for="teacher-id-search">Search by numeric teacher ID
+          <input id="teacher-id-search" type="number" min="1" step="1" placeholder="Enter teacher ID">
+        </label>
+        <button class="search-button" id="search-teacher" type="button">Search</button>
+        <button class="secondary-button" id="show-all-teachers" type="button">Show all teachers</button>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+      <section class="panel table-panel">
+        <div class="table-heading"><h2>Teacher records</h2><span class="table-count">Manage your teacher list</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Teacher ID</th><th>Name</th><th>Email</th><th>Subject</th><th>Actions</th></tr></thead>
+          <tbody id="teachers-list"></tbody>
+        </table>
+      </div>
+      </section>
+      </div>
+    </main>
+  </div>
+  <script>
+    const form = document.querySelector("#teacher-form");
+    const message = document.querySelector("#message");
+    const teachersList = document.querySelector("#teachers-list");
+    const teacherIdSearch = document.querySelector("#teacher-id-search");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const cancelEditButton = document.querySelector("#cancel-edit");
+
+    document.querySelector("#logout").addEventListener("click", async () => {
+      await fetch("/api/auth/logout", { method: "POST" });
+      window.location.assign("/login");
+    });
+
+    function resetForm() {
+      form.reset();
+      delete form.dataset.editId;
+      submitButton.textContent = "Add teacher";
+      cancelEditButton.hidden = true;
+    }
+
+    async function loadTeachers(endpoint = "/api/teachers") {
+      teachersList.replaceChildren();
+      try {
+        const response = await fetch(endpoint);
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not load teachers.");
+        const teachers = Array.isArray(result) ? result : [result];
+        teachers.sort((left, right) => {
+          const leftId = Number.isFinite(Number(left.id)) ? Number(left.id) : Infinity;
+          const rightId = Number.isFinite(Number(right.id)) ? Number(right.id) : Infinity;
+          return leftId - rightId;
+        });
+        if (!teachers.length) {
+          const row = teachersList.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 5;
+          cell.textContent = "No teachers yet. Add a teacher using the form.";
+          return;
+        }
+        for (const teacher of teachers) {
+          const row = teachersList.insertRow();
+          for (const value of [teacher.id, teacher.name, teacher.email, teacher.subject]) {
+            row.insertCell().textContent = value;
+          }
+          const actions = row.insertCell();
+          actions.className = "actions";
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.textContent = "Edit";
+          edit.addEventListener("click", () => {
+            form.elements.name.value = teacher.name;
+            form.elements.email.value = teacher.email;
+            form.elements.subject.value = teacher.subject;
+            form.dataset.editId = teacher._id;
+            submitButton.textContent = "Save changes";
+            cancelEditButton.hidden = false;
+            message.textContent = `Editing ${teacher.name}`;
+            form.elements.name.focus();
+          });
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.textContent = "Delete";
+          remove.addEventListener("click", async () => {
+            if (!window.confirm(`Delete ${teacher.name}?`)) return;
+            try {
+              const result = await fetch(`/api/teachers/${teacher._id}`, { method: "DELETE" });
+              if (!result.ok) {
+                const body = await result.json();
+                throw new Error(body.message || "Could not delete teacher.");
+              }
+              if (form.dataset.editId === teacher._id) resetForm();
+              message.textContent = "Teacher deleted successfully.";
+              await loadTeachers();
+            } catch (error) { message.textContent = error.message; }
+          });
+          actions.append(edit, remove);
+        }
+        return teachers;
+      } catch (error) { message.textContent = error.message; }
+    }
+
+    document.querySelector("#search-teacher").addEventListener("click", async () => {
+      const teacherId = teacherIdSearch.value.trim();
+      if (!teacherId) {
+        message.textContent = "Enter a numeric teacher ID to search.";
+        teacherIdSearch.focus();
+        return;
+      }
+      const teachers = await loadTeachers(`/api/teachers/number/${encodeURIComponent(teacherId)}`);
+      if (teachers?.length) message.textContent = `Teacher ${teachers[0].id} found.`;
+    });
+    teacherIdSearch.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") document.querySelector("#search-teacher").click();
+    });
+    document.querySelector("#show-all-teachers").addEventListener("click", () => {
+      teacherIdSearch.value = "";
+      message.textContent = "Showing all teachers.";
+      loadTeachers();
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const teacher = {
+        name: data.get("name").trim(),
+        email: data.get("email").trim(),
+        subject: data.get("subject").trim(),
+      };
+      const id = form.dataset.editId;
+      try {
+        const response = await fetch(id ? `/api/teachers/${id}` : "/api/teachers", {
+          method: id ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(teacher),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Could not save teacher.");
+        message.textContent = result.message;
+        resetForm();
+        await loadTeachers();
+      } catch (error) { message.textContent = error.message; }
+    });
+    cancelEditButton.addEventListener("click", () => {
+      resetForm();
+      message.textContent = "Edit canceled.";
+    });
+    loadTeachers();
+  </script>
+</body>
+</html>

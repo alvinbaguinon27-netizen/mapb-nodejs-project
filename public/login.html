@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fil">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Portal | Mag-log in</title>
+  <style>
+    :root { font-family: Arial, Helvetica, sans-serif; color: #33413b; background: #f5f7f5; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; display: grid; place-items: center; padding: 20px; }
+    .card { width: min(100%, 420px); padding: 32px; border: 1px solid #e1e7e1; background: #fff; }
+    h1 { margin: 0 0 8px; color: #3b5549; font-size: 24px; }
+    p { margin: 0 0 24px; color: #637169; line-height: 1.5; }
+    form { display: grid; gap: 16px; }
+    label { display: grid; gap: 7px; font-size: 14px; }
+    input { width: 100%; height: 42px; padding: 9px 11px; border: 1px solid #dce2dc; color: #33413b; font: inherit; }
+    input:focus { border-color: #738b79; outline: 2px solid #edf1ed; }
+    button { justify-self: center; width: 120px; min-height: 42px; border: 1px solid #617e6a; background: #617e6a; color: #fff; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    #message { min-height: 20px; margin: 0; color: #9b3131; font-size: 14px; }
+  </style>
+  <link rel="stylesheet" href="/portal.css">
+</head>
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-brand">
+      <h1>Campus Portal</h1>
+    </div>
+    <form id="login-form">
+      <label>Email<input name="email" type="email" autocomplete="username" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="message" role="alert" aria-live="polite"></p>
+      <button class="login-button" type="submit">Log in</button>
+    </form>
+  </main>
+  <script>
+    const form = document.querySelector("#login-form");
+    const message = document.querySelector("#message");
+    const submitButton = form.querySelector("button[type=submit]");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "";
+      submitButton.disabled = true;
+      const data = new FormData(form);
+      try {
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: data.get("email"), password: data.get("password") }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Hindi makapag-log in.");
+        window.location.assign("/students");
+      } catch (error) {
+        message.textContent = error.message;
+      } finally {
+        submitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
